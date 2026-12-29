@@ -1,0 +1,11 @@
+{"timestamp": "2026-12-29T16:20:25.151411+00:00", "event_type": "connection_open", "src_ip": "127.0.0.1", "src_port": 63080}
+{"timestamp": "2026-12-29T16:21:06.919655+00:00", "event_type": "connection_closed", "src_ip": "127.0.0.1", "src_port": 63080}
+{"timestamp": "2026-12-29T16:23:28.764428+00:00", "event_type": "connection_open", "src_ip": "127.0.0.1", "src_port": 63771}
+{"timestamp": "2026-12-29T16:23:32.350476+00:00", "event_type": "login_attempt", "src_ip": "127.0.0.1", "src_port": 63771, "username": "root", "password": "admin123", "accepted": true}
+{"timestamp": "2026-12-29T16:23:41.625621+00:00", "event_type": "command", "src_ip": "127.0.0.1", "src_port": 63771, "username": "root", "command": "ls"}
+{"timestamp": "2026-12-29T16:23:45.503263+00:00", "event_type": "command", "src_ip": "127.0.0.1", "src_port": 63771, "username": "root", "command": "whoami"}
+{"timestamp": "2026-12-29T16:23:59.929330+00:00", "event_type": "command", "src_ip": "127.0.0.1", "src_port": 63771, "username": "root", "command": "cat notes.txt"}
+{"timestamp": "2026-12-29T16:24:13.655632+00:00", "event_type": "command", "src_ip": "127.0.0.1", "src_port": 63771, "username": "root", "command": "uname -a"}
+{"timestamp": "2026-12-29T16:24:25.952447+00:00", "event_type": "command", "src_ip": "127.0.0.1", "src_port": 63771, "username": "root", "command": "ssh root@127.0.0.1 -p 2222 \"whoami; uname -a\""}
+{"timestamp": "2026-12-29T20:16:06.088519+00:00", "event_type": "command", "src_ip": "127.0.0.1", "src_port": 63771, "username": "root", "command": "\u001b[3~"}
+{"timestamp": "2026-12-29T20:16:55.502577+00:00", "event_type": "connection_closed", "src_ip": "127.0.0.1", "src_port": 63771}
