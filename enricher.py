@@ -1,6 +1,7 @@
 import ipaddress
 import json
 import os
+import re
 import time
 import requests
 from dotenv import load_dotenv
@@ -70,28 +71,46 @@ def check_abuseipdb(ip: str) -> dict:
         return {"score": "ERR", "country": "ERR", "isp": "ERR", "total_reports": 0}
 
 def map_mitre_attack(event: dict) -> list:
-    #Maps honey pot events to MITRE attack ids
+    # Maps honeypot events to MITRE ATT&CK technique IDs
     event_type = event.get("event_type")
     techniques = []
 
     if event_type == "login_attempt":
         techniques.append("T1110 (Brute Force)")
-    
-    elif event_type == "command" or event_type == "exec_command":
+
+    elif event_type in ("command", "exec_command"):
         cmd = event.get("command", "").lower()
         techniques.append("T1059.004 (Unix Shell)")
 
-        if any(tool in cmd for tool in ("wget ", "curl ", "tftp ", "scp ")):
+        if re.search(r"\b(?:wget|curl|tftp|scp)\b", cmd):
             techniques.append("T1105 (Ingress Tool Transfer)")
-        if any(recon in cmd for recon in ("uname", "lscpu", "nproc", "cat /proc", "uptime")):
-            techniques.append("T1082 (System Information Discovery)")      
-        if any(acct in cmd for acct in ("whoami", "id", "/etc/passwd", "/etc/shadow")):
+        if re.search(r"\b(?:uname|lscpu|nproc|uptime|hostname|arch|free|df|env|printenv)\b", cmd) or any(
+            p in cmd for p in ("/proc/", "/etc/os-release")
+        ):
+            techniques.append("T1082 (System Information Discovery)")
+        if re.search(r"\b(?:whoami|id|groups|who|w|last)\b", cmd) or any(
+            p in cmd for p in ("/etc/passwd", "/etc/group")
+        ):
             techniques.append("T1087 (Account Discovery)")
-        if "chmod" in cmd:
+        if "/etc/shadow" in cmd:
+            techniques.append("T1003.008 (OS Credential Dumping: /etc/shadow)")
+        if re.search(r"\bhistory\b", cmd) or ".bash_history" in cmd:
+            techniques.append("T1552.003 (Credentials in Bash History)")
+        if re.search(r"\b(?:ifconfig|ip\s+(?:a|addr|route)|route)\b", cmd) or any(
+            p in cmd for p in ("/etc/hosts", "/etc/resolv.conf")
+        ):
+            techniques.append("T1016 (System Network Configuration Discovery)")
+        if re.search(r"\b(?:netstat|ss)\b", cmd):
+            techniques.append("T1049 (System Network Connections Discovery)")
+        if re.search(r"\bps\b", cmd):
+            techniques.append("T1057 (Process Discovery)")
+        if re.search(r"\b(?:ls|ll|pwd|find)\b", cmd):
+            techniques.append("T1083 (File and Directory Discovery)")
+        if re.search(r"\b(?:chmod|chown)\b", cmd):
             techniques.append("T1222.002 (Linux File Permissions Modification)")
-        if any(persist in cmd for persist in ("crontab", ".ssh/authorized_keys", "useradd")):
-            techniques.append("T1098/T1053 (Persistence Attempt)")    
-    
+        if re.search(r"\b(?:crontab|useradd|adduser)\b", cmd) or ".ssh/authorized_keys" in cmd:
+            techniques.append("T1098/T1053 (Persistence Attempt)")
+
     return techniques
 
 def save_enriched_event(enriched_record: dict):
@@ -116,7 +135,7 @@ def send_discord_alert(record: dict):
 
     payload = {
         "content": (
-            f"**Honeypot Alert: `{event_type}`**\n"
+            f"🍯\n\n**Honeypot Alert: `{event_type}`**\n"
             f"**Source IP:** `{ip}` ({intel['country']} | {intel['isp']})\n"
             f"**AbuseIPDB Score:** `{intel['score']}/100` ({intel['total_reports']} reports)\n"
             f"**MITRE ATT&CK:** `{mitre}`\n"
