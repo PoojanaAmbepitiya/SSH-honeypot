@@ -50,6 +50,7 @@ SSH-honeypot/
 ├── logger.py                    # Thread-safe JSONL event logger (writes events.jsonl)
 ├── enricher.py                  # Real-time AbuseIPDB enricher, MITRE mapper & Discord alerter
 ├── analyze.py                   # SOC analytics & Markdown/chart threat report generator
+├── requirements.txt             # Python dependencies
 ├── .gitignore                   # Excludes .env, venv/, RSA keys, and __pycache__/
 ├── .env                         # Local secrets & config (not committed to Git)
 ├── custom-ssh-honeypot/         # Host key directory
@@ -101,7 +102,7 @@ source venv/bin/activate        # On Windows PowerShell: .\venv\Scripts\Activate
 ### 2. Install Dependencies
 
 ```bash
-pip install paramiko requests python-dotenv matplotlib
+pip install -r requirements.txt
 ```
 
 ### 3. Generate an RSA Host Key
