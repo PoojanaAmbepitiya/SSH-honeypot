@@ -97,7 +97,7 @@ SSH-honeypot/
 ### 1. Clone the Repository & Create a Virtual Environment
 
 ```bash
-git clone https://github.com/<your-username>/SSH-honeypot.git
+git clone https://github.com/PoojanaAmbepitiya/SSH-honeypot.git
 cd SSH-honeypot
 python3 -m venv venv
 source venv/bin/activate        # On Windows PowerShell: .\venv\Scripts\Activate.ps1
